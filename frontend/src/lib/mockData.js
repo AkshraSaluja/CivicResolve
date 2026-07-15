@@ -1,0 +1,191 @@
+// frontend/src/lib/mockData.js
+// Mock data for CivicResolve — sample users and complaints used during
+// frontend development before the real backend/API is wired up.
+
+export const mockUsers = [
+  {
+    id: 'u1',
+    full_name: 'Ramanpreet Kaur',
+    email: 'ramanpreet.kaur@gmail.com',
+    role: 'citizen',
+    phone: '+91 98765 43210',
+  },
+  {
+    id: 'u2',
+    full_name: 'Arvind Sharma',
+    email: 'arvind.sharma@civicresolve.gov.in',
+    role: 'officer',
+    department: 'roads',
+    phone: '+91 98110 22334',
+  },
+  {
+    id: 'u3',
+    full_name: 'Simranjit Singh',
+    email: 'simranjit.singh@civicresolve.gov.in',
+    role: 'officer',
+    department: 'sanitation',
+    phone: '+91 99150 67788',
+  },
+  {
+    id: 'u4',
+    full_name: 'Neha Kapoor',
+    email: 'neha.kapoor@civicresolve.gov.in',
+    role: 'admin',
+    phone: '+91 98723 11009',
+  },
+];
+
+export const mockComplaints = [
+  {
+    id: 'c1',
+    title: 'Large pothole near Sector 22 market causing traffic snarls',
+    description:
+      'A deep pothole has formed right outside the Sector 22 vegetable market entrance, forcing two-wheelers to swerve into oncoming traffic. Two minor accidents have already been reported this week.',
+    category: 'pothole',
+    priority: 'high',
+    status: 'in_progress',
+    imageUrl: 'https://placehold.co/400x300?text=Pothole',
+    location: {
+      address: 'Near Sector 22 Market, Chandigarh',
+      lat: 30.7410,
+      lng: 76.7810,
+    },
+    reportedBy: 'u1',
+    assignedTo: 'u2',
+    createdAt: '2026-06-20T08:15:00.000Z',
+    updatedAt: '2026-07-10T11:40:00.000Z',
+  },
+  {
+    id: 'c2',
+    title: 'Overflowing garbage bins on Ram Darbar Road',
+    description:
+      'Municipal bins along Ram Darbar Road have not been cleared in over five days. Waste is spilling onto the footpath and attracting stray animals.',
+    category: 'garbage',
+    priority: 'critical',
+    status: 'submitted',
+    imageUrl: 'https://placehold.co/400x300?text=Garbage',
+    location: {
+      address: 'Ram Darbar Road, Chandigarh',
+      lat: 30.7280,
+      lng: 76.7550,
+    },
+    reportedBy: 'u1',
+    assignedTo: null,
+    createdAt: '2026-07-13T06:50:00.000Z',
+    updatedAt: '2026-07-13T06:50:00.000Z',
+  },
+  {
+    id: 'c3',
+    title: 'Streetlight flickering and now completely dead on Model Town Ave',
+    description:
+      'The streetlight outside House No. 214, Model Town Avenue, has been flickering for weeks and finally went out three nights ago, leaving the stretch pitch dark after 8 PM.',
+    category: 'streetlight',
+    priority: 'low',
+    status: 'resolved',
+    imageUrl: 'https://placehold.co/400x300?text=Streetlight',
+    location: {
+      address: 'Model Town Avenue, Panchkula',
+      lat: 30.6942,
+      lng: 76.8606,
+    },
+    reportedBy: 'u1',
+    assignedTo: 'u2',
+    createdAt: '2026-06-18T19:05:00.000Z',
+    updatedAt: '2026-06-25T14:20:00.000Z',
+  },
+  {
+    id: 'c4',
+    title: 'Water pipeline leak flooding the street near Gurudwara Road',
+    description:
+      'A burst underground pipeline near Gurudwara Road has been leaking continuously for two days, creating a small waterlogged patch and wasting a large amount of municipal water.',
+    category: 'water_leak',
+    priority: 'medium',
+    status: 'acknowledged',
+    imageUrl: 'https://placehold.co/400x300?text=Water+Leak',
+    location: {
+      address: 'Gurudwara Road, Mohali',
+      lat: 30.7046,
+      lng: 76.7179,
+    },
+    reportedBy: 'u1',
+    assignedTo: 'u2',
+    createdAt: '2026-07-05T09:30:00.000Z',
+    updatedAt: '2026-07-07T16:10:00.000Z',
+  },
+  {
+    id: 'c5',
+    title: 'Sewage overflow behind Sector 40 community hall',
+    description:
+      'A blocked sewage line behind the Sector 40 community hall has caused wastewater to back up into the lane, creating a strong odour and health hazard for nearby residents.',
+    category: 'sewage',
+    priority: 'high',
+    status: 'in_progress',
+    imageUrl: 'https://placehold.co/400x300?text=Sewage',
+    location: {
+      address: 'Behind Community Hall, Sector 40, Chandigarh',
+      lat: 30.7156,
+      lng: 76.7683,
+    },
+    reportedBy: 'u1',
+    assignedTo: 'u3',
+    createdAt: '2026-07-01T07:20:00.000Z',
+    updatedAt: '2026-07-12T10:05:00.000Z',
+  },
+  {
+    id: 'c6',
+    title: 'Construction debris illegally dumped near Zirakpur canal',
+    description:
+      'A truckload of construction debris and broken bricks has been dumped along the canal bank near Zirakpur overnight, blocking part of the walking path and drainage channel.',
+    category: 'illegal_dumping',
+    priority: 'critical',
+    status: 'acknowledged',
+    imageUrl: 'https://placehold.co/400x300?text=Illegal+Dumping',
+    location: {
+      address: 'Canal Road, Zirakpur',
+      lat: 30.6425,
+      lng: 76.8173,
+    },
+    reportedBy: 'u1',
+    assignedTo: 'u3',
+    createdAt: '2026-07-09T05:45:00.000Z',
+    updatedAt: '2026-07-11T09:15:00.000Z',
+  },
+  {
+    id: 'c7',
+    title: 'Cracked road surface outside Chitkara University back gate',
+    description:
+      'The service road outside the back gate has multiple cracks and small potholes that widen further after every rain, making it risky for students on two-wheelers.',
+    category: 'pothole',
+    priority: 'medium',
+    status: 'resolved',
+    imageUrl: 'https://placehold.co/400x300?text=Pothole',
+    location: {
+      address: 'Back Gate Service Road, Rajpura',
+      lat: 30.4820,
+      lng: 76.6540,
+    },
+    reportedBy: 'u1',
+    assignedTo: 'u2',
+    createdAt: '2026-06-16T12:00:00.000Z',
+    updatedAt: '2026-06-28T17:30:00.000Z',
+  },
+  {
+    id: 'c8',
+    title: 'Uncollected household waste piling up in Sector 61 lane',
+    description:
+      'Household garbage has not been picked up from the collection point in the Sector 61 residential lane for four days, and the pile is now spreading onto the road.',
+    category: 'garbage',
+    priority: 'low',
+    status: 'submitted',
+    imageUrl: 'https://placehold.co/400x300?text=Garbage',
+    location: {
+      address: 'Residential Lane, Sector 61, Mohali',
+      lat: 30.6890,
+      lng: 76.6961,
+    },
+    reportedBy: 'u1',
+    assignedTo: null,
+    createdAt: '2026-07-14T18:25:00.000Z',
+    updatedAt: '2026-07-14T18:25:00.000Z',
+  },
+];

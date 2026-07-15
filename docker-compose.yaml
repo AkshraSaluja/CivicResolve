@@ -1,0 +1,61 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: civicresolve-postgres
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - civicresolve-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: civicresolve-backend
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    env_file:
+      - backend/.env
+    networks:
+      - civicresolve-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: civicresolve-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    networks:
+      - civicresolve-network
+
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: civicresolve-ai-service
+    restart: unless-stopped
+    env_file:
+      - ai-service/.env
+    networks:
+      - civicresolve-network
+
+networks:
+  civicresolve-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
