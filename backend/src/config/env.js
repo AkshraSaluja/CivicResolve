@@ -6,7 +6,7 @@ dotenv.config();
  * List of environment variables that must be present for the
  * application to start safely.
  */
-const REQUIRED_ENV_VARS = ['PORT', 'DATABASE_URL', 'JWT_SECRET'];
+const REQUIRED_ENV_VARS = ['PORT', 'DATABASE_URL', 'JWT_SECRET', 'AI_SERVICE_URL', 'FRONTEND_URL'];
 
 /**
  * Validates that all required environment variables are present
@@ -38,6 +38,8 @@ const config = Object.freeze({
   databaseUrl: process.env.DATABASE_URL,
   jwtSecret: process.env.JWT_SECRET,
   nodeEnv: process.env.NODE_ENV || 'development',
+  aiServiceUrl: process.env.AI_SERVICE_URL,
+  frontendUrl: process.env.FRONTEND_URL,
 });
 
 export default config;

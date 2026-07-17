@@ -2,16 +2,32 @@ import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import morgan from 'morgan';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import config from './config/env.js';
+import { generalLimiter, authLimiter } from './middlewares/rateLimiter.js';
 import errorHandler from './middlewares/errorHandler.js';
+import complaintRouter from './routes/complaint.routes.js';
+import authRouter from './routes/auth.routes.js';
+import healthRouter from './routes/health.routes.js';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 
 // Security headers
-app.use(helmet());
+app.use(
+  helmet({
+    crossOriginResourcePolicy: false,
+  })
+);
 
 // Cross-Origin Resource Sharing
-app.use(cors());
+app.use(cors({ origin: config.frontendUrl }));
+
+// Global rate limiting
+app.use(generalLimiter);
 
 // HTTP request logging (development-friendly format)
 app.use(morgan('dev'));
@@ -19,14 +35,14 @@ app.use(morgan('dev'));
 // Parse incoming JSON request bodies
 app.use(express.json());
 
-app.get('/api/health', (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: 'CivicResolve Backend is running',
-  });
-});
+// Serve uploaded files statically
+app.use('/uploads', express.static(path.resolve(__dirname, '../uploads')));
 
 // routes mounted here
+app.use('/api', healthRouter);
+app.use('/api/auth', authLimiter, authRouter);
+app.use('/api/complaints', complaintRouter);
+
 app.use(errorHandler);
 
 
