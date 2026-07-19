@@ -1,23 +1,17 @@
-// frontend/src/components/ui/Button.jsx
-//
-// Design tokens (tailwind.config.js) — use ONLY these, never invent new ones:
-// colors: primary (#1D4E5F), primary-dark (#143842), accent (#E2712B, priority/alerts ONLY),
-//         ink (#0F1A2A), surface (#FFFFFF), background (#F2F5F4), border (#D8DEDC)
-// fonts:  font-display (Fraunces, headings only), font-sans (Inter, everything else)
-// radius: rounded-card
 import React from 'react';
 
 const VARIANT_CLASSES = {
-  primary: 'bg-primary text-white hover:bg-primary-dark',
-  secondary: 'bg-surface text-ink border border-border hover:bg-background',
-  outline: 'border-2 border-primary text-primary hover:bg-primary hover:text-white',
-  danger: 'bg-red-600 text-white hover:bg-red-700',
+  primary: 'bg-primary text-on-primary hover:shadow-lg hover:shadow-primary/20 active:scale-95 transition-all',
+  secondary: 'bg-secondary text-on-secondary hover:shadow-lg hover:shadow-secondary/20 active:scale-95 transition-all',
+  outline: 'bg-white border border-outline-variant text-primary hover:bg-surface-container-low transition-all active:scale-95',
+  ghost: 'text-on-surface-variant hover:text-primary transition-colors',
+  danger: 'bg-error text-on-error hover:bg-error/90 active:scale-95 transition-all',
 };
 
 const SIZE_CLASSES = {
-  sm: 'text-sm px-3 py-1.5 gap-1.5',
-  md: 'text-base px-4 py-2 gap-2',
-  lg: 'text-lg px-6 py-3 gap-2.5',
+  sm: 'text-xs px-3 py-1.5 rounded-lg gap-1.5 font-label-bold',
+  md: 'text-sm px-5 py-2.5 rounded-xl gap-2 font-label-bold',
+  lg: 'text-base px-8 py-4 rounded-2xl gap-3 font-headline-md',
 };
 
 const SPINNER_SIZE_CLASSES = {
@@ -51,18 +45,6 @@ function Spinner({ sizeClass }) {
   );
 }
 
-/**
- * Button
- *
- * Design-token-driven button used across CivicResolve.
- *
- * @param {'primary'|'secondary'|'outline'|'danger'} [variant='primary']
- * @param {'sm'|'md'|'lg'} [size='md']
- * @param {boolean} [isLoading=false] - shows an inline spinner and disables the button
- * @param {boolean} [disabled=false]
- * @param {React.ReactNode} [icon] - optional icon rendered before the label
- * @param {React.ReactNode} children
- */
 export default function Button({
   variant = 'primary',
   size = 'md',
@@ -77,9 +59,7 @@ export default function Button({
   const isDisabled = disabled || isLoading;
 
   const classes = [
-    'inline-flex items-center justify-center font-sans font-medium',
-    'rounded-card',
-    'transition-colors duration-150',
+    'inline-flex items-center justify-center font-label-bold cursor-pointer select-none',
     'focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2',
     VARIANT_CLASSES[variant] || VARIANT_CLASSES.primary,
     SIZE_CLASSES[size] || SIZE_CLASSES.md,
@@ -106,4 +86,4 @@ export default function Button({
       {children && <span>{children}</span>}
     </button>
   );
-}
+}
