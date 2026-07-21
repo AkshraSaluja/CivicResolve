@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { mockUsers } from '../lib/mockData';
-
-const STORAGE_KEY = 'civicresolve_mock_user';
+import { getToken, setToken, clearToken } from '../utils/tokenStorage';
+import { registerUser, loginUser, fetchCurrentUser } from '../services/authService';
 
 const AuthContext = createContext(undefined);
 
@@ -10,56 +9,57 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        setUser(JSON.parse(stored));
+    const restoreSession = async () => {
+      const token = getToken();
+      if (token) {
+        try {
+          const data = await fetchCurrentUser();
+          setUser(data.user);
+        } catch (error) {
+          // Token is likely invalid or expired
+          clearToken();
+          setUser(null);
+        }
       }
-    } catch {
-      // Corrupted or inaccessible localStorage — treat as logged out.
-      setUser(null);
-    } finally {
       setLoading(false);
-    }
+    };
+
+    restoreSession();
   }, []);
 
-  function login(email, password) {
-    return new Promise((resolve, reject) => {
-      const match = mockUsers.find(
-        (u) => u.email.toLowerCase() === String(email).toLowerCase()
-      );
+  const login = async (email, password) => {
+    try {
+      const data = await loginUser({ email, password });
+      setToken(data.token);
+      setUser(data.user);
+      return data.user;
+    } catch (error) {
+      // Propagate the error so the UI catch block can handle it
+      throw error;
+    }
+  };
 
-      if (!match) {
-        reject(new Error('Invalid email or password'));
-        return;
-      }
-
-      setUser(match);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(match));
-      resolve(match);
-    });
-  }
-
-  function register(fullName, email, password, phone) {
-    return new Promise((resolve) => {
-      const newUser = {
-        id: `u-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+  const register = async (fullName, email, password, phone) => {
+    try {
+      const data = await registerUser({
         full_name: fullName,
         email,
-        role: 'citizen',
+        password,
         phone,
-      };
+      });
+      setToken(data.token);
+      setUser(data.user);
+      return data.user;
+    } catch (error) {
+      // Propagate the error so the UI catch block can handle it
+      throw error;
+    }
+  };
 
-      setUser(newUser);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(newUser));
-      resolve(newUser);
-    });
-  }
-
-  function logout() {
+  const logout = () => {
+    clearToken();
     setUser(null);
-    localStorage.removeItem(STORAGE_KEY);
-  }
+  };
 
   const value = { user, loading, login, register, logout };
 

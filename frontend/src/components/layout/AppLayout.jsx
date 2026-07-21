@@ -1,13 +1,15 @@
 import React from 'react';
 import Navbar from './Navbar';
+import Footer from './Footer';
 
 export default function AppLayout({ children }) {
   return (
-    <div className="font-sans min-h-screen bg-background">
+    <div className="font-body-md min-h-screen bg-background text-on-background flex flex-col selection:bg-primary-fixed selection:text-on-primary-fixed">
       <Navbar />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-8">
+      <main className="pt-20 flex-1">
         {children}
       </main>
+      <Footer />
     </div>
   );
-}
+}
