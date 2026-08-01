@@ -1,5 +1,13 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
 fastapi
 uvicorn[standard]
 pydantic
 pydantic-settings
 python-dotenv
+torch
+torchvision
+pillow
+opencv-python-headless
+scikit-learn
+asyncpg
+python-multipart

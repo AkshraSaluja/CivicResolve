@@ -10,6 +10,7 @@ class Settings(BaseSettings):
 
     APP_ENV: str = "development"
     PORT: int = 8000
+    DATABASE_URL: str = "postgresql://civicresolve_user:change_this_password@localhost:5432/civicresolve"
 
     model_config = SettingsConfigDict(
         env_file=".env",
