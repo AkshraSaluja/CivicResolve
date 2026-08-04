@@ -2,8 +2,10 @@ import uvicorn
 from fastapi import FastAPI
 
 from app.core.config import settings
+from app.routes.analyze import router as analyze_router
 
 app = FastAPI(title="CivicResolve AI Service")
+app.include_router(analyze_router)
 
 
 @app.get("/health")
