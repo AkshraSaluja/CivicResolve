@@ -1,19 +1,38 @@
 import pool from '../config/db.js';
 
+const SELECT_FIELDS = `
+  c.id, 
+  c.title, 
+  c.description, 
+  c.category, 
+  c.priority, 
+  c.status, 
+  c.image_url AS "imageUrl", 
+  c.location_address AS "locationAddress", 
+  c.location_lat AS "locationLat", 
+  c.location_lng AS "locationLng", 
+  c.reported_by AS "reportedBy", 
+  c.assigned_to AS "assignedTo", 
+  c.created_at AS "createdAt", 
+  c.updated_at AS "updatedAt",
+  c.ai_category AS "aiCategory",
+  c.ai_confidence AS "aiConfidence",
+  c.is_duplicate AS "isDuplicate",
+  c.duplicate_of AS "duplicateOf",
+  c.resolution_image_url AS "resolutionImageUrl",
+  c.resolution_notes AS "resolutionNotes",
+  u_rep.full_name AS "reporterName",
+  u_ass.full_name AS "officerName"
+`;
+
+const JOIN_CLAUSE = `
+  FROM complaints c
+  LEFT JOIN users u_rep ON c.reported_by = u_rep.id
+  LEFT JOIN users u_ass ON c.assigned_to = u_ass.id
+`;
+
 /**
  * Creates a new complaint in the database.
- * The status field is omitted here to let the database assign its default value ('submitted').
- * @param {Object} complaintData - Complaint details
- * @param {string} complaintData.title - The title of the complaint
- * @param {string} complaintData.description - The detailed description
- * @param {string} complaintData.category - The category ('pothole', 'garbage', etc.)
- * @param {string} [complaintData.priority='medium'] - The priority level ('low', 'medium', etc.)
- * @param {string|null} [complaintData.imageUrl=null] - URL to the attached image
- * @param {string|null} [complaintData.locationAddress=null] - The written address
- * @param {number|null} [complaintData.locationLat=null] - The latitude coordinate
- * @param {number|null} [complaintData.locationLng=null] - The longitude coordinate
- * @param {string} complaintData.reportedBy - UUID of the reporting user
- * @returns {Promise<Object>} The created complaint object
  */
 export async function createComplaint({
   title,
@@ -65,7 +84,9 @@ export async function createComplaint({
       ai_category AS "aiCategory",
       ai_confidence AS "aiConfidence",
       is_duplicate AS "isDuplicate",
-      duplicate_of AS "duplicateOf";
+      duplicate_of AS "duplicateOf",
+      resolution_image_url AS "resolutionImageUrl",
+      resolution_notes AS "resolutionNotes";
   `;
   const values = [
     title,
@@ -88,34 +109,13 @@ export async function createComplaint({
 
 /**
  * Finds all complaints reported by a specific user.
- * Ordered by newest first (created_at DESC).
- * @param {string} userId - UUID of the citizen
- * @returns {Promise<Array<Object>>} A list of complaint objects
  */
 export async function findComplaintsByUser(userId) {
   const query = `
-    SELECT 
-      id, 
-      title, 
-      description, 
-      category, 
-      priority, 
-      status, 
-      image_url AS "imageUrl", 
-      location_address AS "locationAddress", 
-      location_lat AS "locationLat", 
-      location_lng AS "locationLng", 
-      reported_by AS "reportedBy", 
-      assigned_to AS "assignedTo", 
-      created_at AS "createdAt", 
-      updated_at AS "updatedAt",
-      ai_category AS "aiCategory",
-      ai_confidence AS "aiConfidence",
-      is_duplicate AS "isDuplicate",
-      duplicate_of AS "duplicateOf"
-    FROM complaints
-    WHERE reported_by = $1
-    ORDER BY created_at DESC;
+    SELECT ${SELECT_FIELDS}
+    ${JOIN_CLAUSE}
+    WHERE c.reported_by = $1
+    ORDER BY c.created_at DESC;
   `;
   const { rows } = await pool.query(query, [userId]);
   return rows;
@@ -123,32 +123,12 @@ export async function findComplaintsByUser(userId) {
 
 /**
  * Finds a specific complaint by its ID.
- * @param {string} id - UUID of the complaint
- * @returns {Promise<Object|null>} The complaint object or null if not found
  */
 export async function findComplaintById(id) {
   const query = `
-    SELECT 
-      id, 
-      title, 
-      description, 
-      category, 
-      priority, 
-      status, 
-      image_url AS "imageUrl", 
-      location_address AS "locationAddress", 
-      location_lat AS "locationLat", 
-      location_lng AS "locationLng", 
-      reported_by AS "reportedBy", 
-      assigned_to AS "assignedTo", 
-      created_at AS "createdAt", 
-      updated_at AS "updatedAt",
-      ai_category AS "aiCategory",
-      ai_confidence AS "aiConfidence",
-      is_duplicate AS "isDuplicate",
-      duplicate_of AS "duplicateOf"
-    FROM complaints
-    WHERE id = $1;
+    SELECT ${SELECT_FIELDS}
+    ${JOIN_CLAUSE}
+    WHERE c.id = $1;
   `;
   const { rows } = await pool.query(query, [id]);
   return rows[0] || null;
@@ -156,32 +136,12 @@ export async function findComplaintById(id) {
 
 /**
  * Retrieves all complaints in the database.
- * Ordered by newest first (created_at DESC).
- * @returns {Promise<Array<Object>>} A list of all complaints
  */
 export async function findAllComplaints() {
   const query = `
-    SELECT 
-      id, 
-      title, 
-      description, 
-      category, 
-      priority, 
-      status, 
-      image_url AS "imageUrl", 
-      location_address AS "locationAddress", 
-      location_lat AS "locationLat", 
-      location_lng AS "locationLng", 
-      reported_by AS "reportedBy", 
-      assigned_to AS "assignedTo", 
-      created_at AS "createdAt", 
-      updated_at AS "updatedAt",
-      ai_category AS "aiCategory",
-      ai_confidence AS "aiConfidence",
-      is_duplicate AS "isDuplicate",
-      duplicate_of AS "duplicateOf"
-    FROM complaints
-    ORDER BY created_at DESC;
+    SELECT ${SELECT_FIELDS}
+    ${JOIN_CLAUSE}
+    ORDER BY c.created_at DESC;
   `;
   const { rows } = await pool.query(query);
   return rows;
@@ -189,59 +149,38 @@ export async function findAllComplaints() {
 
 /**
  * Finds all complaints assigned to a specific officer.
- * Ordered by priority (critical, high, medium, low) first, then newest first.
- * @param {string} officerId - UUID of the officer
- * @returns {Promise<Array<Object>>} A list of complaints assigned to the officer
  */
 export async function findComplaintsAssignedTo(officerId) {
   const query = `
-    SELECT 
-      id, 
-      title, 
-      description, 
-      category, 
-      priority, 
-      status, 
-      image_url AS "imageUrl", 
-      location_address AS "locationAddress", 
-      location_lat AS "locationLat", 
-      location_lng AS "locationLng", 
-      reported_by AS "reportedBy", 
-      assigned_to AS "assignedTo", 
-      created_at AS "createdAt", 
-      updated_at AS "updatedAt",
-      ai_category AS "aiCategory",
-      ai_confidence AS "aiConfidence",
-      is_duplicate AS "isDuplicate",
-      duplicate_of AS "duplicateOf"
-    FROM complaints
-    WHERE assigned_to = $1
+    SELECT ${SELECT_FIELDS}
+    ${JOIN_CLAUSE}
+    WHERE c.assigned_to = $1
     ORDER BY 
-      CASE priority
+      CASE c.priority
         WHEN 'critical' THEN 1
         WHEN 'high' THEN 2
         WHEN 'medium' THEN 3
         WHEN 'low' THEN 4
         ELSE 5
       END ASC,
-      created_at DESC;
+      c.created_at DESC;
   `;
   const { rows } = await pool.query(query, [officerId]);
   return rows;
 }
 
 /**
- * Updates the status of a specific complaint.
- * Automatically bumps updated_at to now().
- * @param {string} id - UUID of the complaint
- * @param {string} status - The new status ('submitted', 'acknowledged', 'in_progress', 'resolved')
- * @returns {Promise<Object|null>} The updated complaint object or null if not found
+ * Updates the status of a specific complaint, with optional resolution image & notes.
  */
-export async function updateComplaintStatus(id, status) {
+export async function updateComplaintStatus(id, status, resolutionImageUrl = null, resolutionNotes = null) {
   const query = `
     UPDATE complaints
-    SET status = $1, updated_at = now()
-    WHERE id = $2
+    SET 
+      status = $1, 
+      resolution_image_url = COALESCE($2, resolution_image_url),
+      resolution_notes = COALESCE($3, resolution_notes),
+      updated_at = now()
+    WHERE id = $4
     RETURNING 
       id, 
       title, 
@@ -260,18 +199,16 @@ export async function updateComplaintStatus(id, status) {
       ai_category AS "aiCategory",
       ai_confidence AS "aiConfidence",
       is_duplicate AS "isDuplicate",
-      duplicate_of AS "duplicateOf";
+      duplicate_of AS "duplicateOf",
+      resolution_image_url AS "resolutionImageUrl",
+      resolution_notes AS "resolutionNotes";
   `;
-  const { rows } = await pool.query(query, [status, id]);
+  const { rows } = await pool.query(query, [status, resolutionImageUrl, resolutionNotes, id]);
   return rows[0] || null;
 }
 
 /**
  * Reassigns a specific complaint to a different officer (or unassigns it).
- * Automatically bumps updated_at to now().
- * @param {string} id - UUID of the complaint
- * @param {string|null} newAssigneeId - UUID of the new officer or null to unassign
- * @returns {Promise<Object|null>} The updated complaint object or null if not found
  */
 export async function reassignComplaint(id, newAssigneeId) {
   const query = `
@@ -296,7 +233,9 @@ export async function reassignComplaint(id, newAssigneeId) {
       ai_category AS "aiCategory",
       ai_confidence AS "aiConfidence",
       is_duplicate AS "isDuplicate",
-      duplicate_of AS "duplicateOf";
+      duplicate_of AS "duplicateOf",
+      resolution_image_url AS "resolutionImageUrl",
+      resolution_notes AS "resolutionNotes";
   `;
   const { rows } = await pool.query(query, [newAssigneeId, id]);
   return rows[0] || null;

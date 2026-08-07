@@ -39,17 +39,21 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const register = async (fullName, email, password, phone) => {
+  const register = async (fullName, email, password, phone, role = 'citizen', department = null) => {
     try {
       const data = await registerUser({
         full_name: fullName,
         email,
         password,
         phone,
+        role,
+        department,
       });
-      setToken(data.token);
-      setUser(data.user);
-      return data.user;
+      if (data.token) {
+        setToken(data.token);
+        setUser(data.user);
+      }
+      return data;
     } catch (error) {
       // Propagate the error so the UI catch block can handle it
       throw error;

@@ -10,6 +10,9 @@ const { Pool } = pg;
  */
 const pool = new Pool({
   connectionString: config.databaseUrl,
+  ssl: {
+    rejectUnauthorized: false,
+  },
 });
 
 // Surface unexpected errors on idle clients (e.g. connection drops)

@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import Button from '../ui/Button';
+import ProfileModal from '../ProfileModal';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -102,10 +104,14 @@ export default function Navbar() {
         <div className="hidden md:flex items-center gap-6">
           {user ? (
             <div className="flex items-center gap-4">
-              <span className="font-label-bold text-xs text-on-surface-variant bg-surface-container-high px-3 py-1.5 rounded-full flex items-center gap-1.5 border border-outline-variant/40">
+              <button
+                type="button"
+                onClick={() => setShowProfile(true)}
+                className="font-label-bold text-xs text-on-surface-variant bg-surface-container-high hover:bg-surface-container-highest px-3 py-1.5 rounded-full flex items-center gap-1.5 border border-outline-variant/40 transition cursor-pointer"
+              >
                 <span className="material-symbols-outlined text-sm text-primary">account_circle</span>
                 {user.fullName || user.email} ({user.role})
-              </span>
+              </button>
               <Button size="sm" variant="outline" onClick={handleLogout}>
                 Sign Out
               </Button>
@@ -215,6 +221,7 @@ export default function Navbar() {
           </div>
         </div>
       )}
+      <ProfileModal user={user} isOpen={showProfile} onClose={() => setShowProfile(false)} />
     </header>
   );
 }

@@ -44,14 +44,26 @@ export const fetchComplaintById = async (id) => {
 
 /**
  * Updates the status of a specific complaint.
+ * Accepts either a status string OR FormData with status, resolution_notes, resolutionImage.
  * @param {string|number} id - The complaint ID
- * @param {string} status - The new status value
+ * @param {string|FormData} payload - The status string or FormData
  * @returns {Promise<Object>} The updated complaint response
  */
-export const updateComplaintStatus = async (id, status) => {
-  const response = await apiClient.patch(`/complaints/${id}/status`, {
-    status,
-  });
+export const updateComplaintStatus = async (id, payload) => {
+  let response;
+  if (payload instanceof FormData) {
+    response = await apiClient.patch(`/complaints/${id}/status`, payload, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+  } else if (typeof payload === 'object') {
+    response = await apiClient.patch(`/complaints/${id}/status`, payload);
+  } else {
+    response = await apiClient.patch(`/complaints/${id}/status`, {
+      status: payload,
+    });
+  }
   return response.data;
 };
 

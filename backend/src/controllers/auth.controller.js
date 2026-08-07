@@ -11,7 +11,17 @@ import { signToken } from '../utils/jwt.js';
  */
 export async function register(req, res, next) {
   try {
-    const { full_name, email, password, phone } = req.body;
+    const { full_name, email, password, phone, role = 'citizen', department = null } = req.body;
+
+    // Prevent public admin registration
+    if (role === 'admin' || (role !== 'citizen' && role !== 'officer')) {
+      return res.status(400).json({
+        error: {
+          message: 'Admin accounts cannot be registered publicly. Only citizen or officer registration is permitted.',
+          status: 400,
+        },
+      });
+    }
 
     // Check if email already exists in the system
     const existingUser = await findUserByEmail(email);
@@ -27,18 +37,30 @@ export async function register(req, res, next) {
     // Hash the plain text password
     const passwordHash = await hashPassword(password);
 
-    // Create user. Force the role to 'citizen' regardless of what was provided in req.body
+    // Set approval status based on role: citizen is auto-approved, officer requires admin approval
+    const isOfficer = role === 'officer';
+    const status = isOfficer ? 'pending' : 'approved';
+
     const user = await createUser({
       fullName: full_name,
       email,
       passwordHash,
-      role: 'citizen',
-      department: null,
+      role,
+      status,
+      department: isOfficer ? (department || null) : null,
       phone: phone || null,
     });
 
-    // Generate JWT token
-    const token = signToken({ id: user.id, role: user.role });
+    if (isOfficer) {
+      return res.status(201).json({
+        success: true,
+        message: 'Your account is awaiting administrator approval.',
+        user,
+      });
+    }
+
+    // Generate JWT token for approved citizens
+    const token = signToken({ id: user.id, role: user.role, status: user.status });
 
     return res.status(201).json({
       success: true,
@@ -83,8 +105,27 @@ export async function login(req, res, next) {
       });
     }
 
+    // Check account status
+    if (user.status === 'pending') {
+      return res.status(403).json({
+        error: {
+          message: 'Your account is awaiting administrator approval.',
+          status: 403,
+        },
+      });
+    }
+
+    if (user.status === 'rejected') {
+      return res.status(403).json({
+        error: {
+          message: 'Your account request has been rejected by an administrator.',
+          status: 403,
+        },
+      });
+    }
+
     // Generate JWT token
-    const token = signToken({ id: user.id, role: user.role });
+    const token = signToken({ id: user.id, role: user.role, status: user.status });
 
     // Exclude passwordHash from user object
     const { passwordHash: _, ...safeUser } = user;

@@ -190,6 +190,31 @@ export default function ComplaintDetail() {
           {/* Status Step Tracker */}
           <StatusTracker currentStatus={complaint.status} />
 
+          {/* Resolution Evidence Section (if resolved with notes or image) */}
+          {(complaint.resolutionImageUrl || complaint.resolutionNotes) && (
+            <div className="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
+              <h2 className="font-headline-md text-base font-semibold text-emerald-800 dark:text-emerald-300 mb-3 flex items-center gap-2">
+                <span className="material-symbols-outlined text-xl text-emerald-600">task_alt</span>
+                Resolution Details & Proof of Work
+              </h2>
+              {complaint.resolutionNotes && (
+                <p className="font-body-md text-on-surface mb-4 leading-relaxed">
+                  {complaint.resolutionNotes}
+                </p>
+              )}
+              {complaint.resolutionImageUrl && (
+                <div>
+                  <p className="font-label-caps text-xs text-emerald-700 dark:text-emerald-400 mb-2">Resolution Photo</p>
+                  <img
+                    src={getImageUrl(complaint.resolutionImageUrl)}
+                    alt="Resolution photo"
+                    className="max-h-64 rounded-xl object-cover border border-emerald-500/30 shadow-md"
+                  />
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Description Section */}
           <div className="p-6 rounded-2xl bg-surface-container-low/50 border border-outline-variant/30">
             <h2 className="font-headline-md text-base font-semibold text-primary mb-2 flex items-center gap-2">

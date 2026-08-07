@@ -76,6 +76,7 @@ router.patch(
   '/:id/status',
   protect,
   restrictTo('officer', 'admin'),
+  upload.single('resolutionImage'),
   statusUpdateValidator,
   handleValidationErrors,
   updateStatus

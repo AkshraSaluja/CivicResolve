@@ -33,6 +33,13 @@ export const registerValidator = [
   body('password')
     .isLength({ min: 8 })
     .withMessage('Password must be at least 8 characters long'),
+  body('role')
+    .optional({ checkFalsy: true })
+    .isIn(['citizen', 'officer'])
+    .withMessage('Role must be either citizen or officer'),
+  body('department')
+    .optional({ checkFalsy: true })
+    .trim(),
   body('phone')
     .optional({ checkFalsy: true })
     .trim(),

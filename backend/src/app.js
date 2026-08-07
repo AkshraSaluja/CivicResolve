@@ -10,6 +10,7 @@ import errorHandler from './middlewares/errorHandler.js';
 import complaintRouter from './routes/complaint.routes.js';
 import authRouter from './routes/auth.routes.js';
 import healthRouter from './routes/health.routes.js';
+import userRouter from './routes/user.routes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -42,6 +43,7 @@ app.use('/uploads', express.static(path.resolve(__dirname, '../uploads')));
 app.use('/api', healthRouter);
 app.use('/api/auth', authLimiter, authRouter);
 app.use('/api/complaints', complaintRouter);
+app.use('/api/users', userRouter);
 
 app.use(errorHandler);
 

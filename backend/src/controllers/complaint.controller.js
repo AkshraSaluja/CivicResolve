@@ -189,9 +189,16 @@ export async function updateStatus(req, res, next) {
     }
 
     const { id } = req.params;
-    const { status } = req.body;
+    const { status, resolution_notes } = req.body;
 
-    const updatedComplaint = await updateComplaintStatus(id, status);
+    let resolutionImageUrl = null;
+    if (req.file) {
+      resolutionImageUrl = `/uploads/${req.file.filename}`;
+    } else if (req.body.resolution_image_url) {
+      resolutionImageUrl = req.body.resolution_image_url;
+    }
+
+    const updatedComplaint = await updateComplaintStatus(id, status, resolutionImageUrl, resolution_notes || null);
     if (!updatedComplaint) {
       return res.status(404).json({
         error: {
