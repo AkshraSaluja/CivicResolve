@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import cors from 'cors';
 import morgan from 'morgan';
 import path from 'path';
+import fs from 'fs';
 import { fileURLToPath } from 'url';
 import config from './config/env.js';
 import { generalLimiter, authLimiter } from './middlewares/rateLimiter.js';
@@ -25,12 +26,12 @@ app.use(
 );
 
 // Cross-Origin Resource Sharing
-app.use(cors({ origin: config.frontendUrl }));
+app.use(cors({ origin: config.frontendUrl || true }));
 
 // Global rate limiting
 app.use(generalLimiter);
 
-// HTTP request logging (development-friendly format)
+// HTTP request logging
 app.use(morgan('dev'));
 
 // Parse incoming JSON request bodies
@@ -39,13 +40,28 @@ app.use(express.json());
 // Serve uploaded files statically
 app.use('/uploads', express.static(path.resolve(__dirname, '../uploads')));
 
-// routes mounted here
+// Mount API routes
 app.use('/api', healthRouter);
 app.use('/api/auth', authLimiter, authRouter);
 app.use('/api/complaints', complaintRouter);
 app.use('/api/users', userRouter);
 
-app.use(errorHandler);
+// SPA Static File Serving & Wildcard Catch-All Route for Frontend Routing
+const frontendDistPath = path.resolve(__dirname, '../../frontend/dist');
+app.use(express.static(frontendDistPath));
 
+app.get('*', (req, res, next) => {
+  if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
+    return next();
+  }
+  const indexPath = path.join(frontendDistPath, 'index.html');
+  if (fs.existsSync(indexPath)) {
+    return res.sendFile(indexPath);
+  }
+  next();
+});
+
+// Global Error Handler Middleware
+app.use(errorHandler);
 
 export default app;

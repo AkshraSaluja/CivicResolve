@@ -19,7 +19,7 @@ import { analyzeComplaint } from '../services/aiService.js';
  */
 export async function createComplaint(req, res, next) {
   try {
-    const { category, description, priority, location_address, location_lat, location_lng } = req.body;
+    const { title: bodyTitle, category, description, priority, location_address, location_lat, location_lng } = req.body;
 
     let imageUrl = null;
     let imageBuffer = null;
@@ -45,7 +45,7 @@ export async function createComplaint(req, res, next) {
 
     const Category = category ? (category.trim().charAt(0).toUpperCase() + category.trim().slice(1)) : 'Complaint';
     const locationText = location_address ? location_address.trim() : 'an unspecified location';
-    const title = `${Category} reported near ${locationText}`;
+    const title = bodyTitle ? bodyTitle.trim() : `${Category} reported near ${locationText}`;
 
     const complaint = await createComplaintModel({
       title,

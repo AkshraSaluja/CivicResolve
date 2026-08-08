@@ -42,7 +42,8 @@ export async function analyzeComplaint({
     form.append('lat', String(lat !== undefined && lat !== null ? lat : 0.0));
     form.append('lng', String(lng !== undefined && lng !== null ? lng : 0.0));
 
-    const response = await axios.post(`${config.aiServiceUrl}/analyze`, form, {
+    const baseUrl = (config.aiServiceUrl || 'http://localhost:8000').replace(/\/+$/, '');
+    const response = await axios.post(`${baseUrl}/analyze`, form, {
       headers: {
         ...form.getHeaders()
       },

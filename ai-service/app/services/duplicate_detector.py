@@ -23,7 +23,11 @@ async def check_duplicate(
     2. Uses TF-IDF and cosine similarity to compare descriptions.
     3. If similarity > 0.6, flags as duplicate and references the original complaint.
     """
-    candidates = await fetch_recent_open_complaints(category, lat, lng)
+    try:
+        candidates = await fetch_recent_open_complaints(category, lat, lng)
+    except Exception as err:
+        print(f"Warning: Failed to fetch candidate complaints for duplicate check: {err}")
+        candidates = []
     
     if not candidates:
         return {

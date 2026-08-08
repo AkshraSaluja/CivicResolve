@@ -35,6 +35,7 @@ export default function NewComplaint() {
 
   const [coords, setCoords] = useState(null);
   const [locationStatus, setLocationStatus] = useState('idle'); // idle | locating | success | failed
+  const [locationError, setLocationError] = useState('');
   const [manualAddress, setManualAddress] = useState('');
 
   const [fieldErrors, setFieldErrors] = useState({});
@@ -61,12 +62,22 @@ export default function NewComplaint() {
   };
 
   const handleUseLocation = () => {
+    const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (!window.isSecureContext && !isLocalhost) {
+      setLocationError('GPS location permission requires a secure connection (HTTPS). Please enter street address manually below.');
+      setLocationStatus('failed');
+      return;
+    }
+
     if (!navigator.geolocation) {
+      setLocationError('Geolocation is not supported by your browser. Please enter street address manually below.');
       setLocationStatus('failed');
       return;
     }
 
     setLocationStatus('locating');
+    setLocationError('');
+
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setCoords({
@@ -74,17 +85,35 @@ export default function NewComplaint() {
           lng: position.coords.longitude,
         });
         setLocationStatus('success');
+        setLocationError('');
       },
-      () => {
+      (error) => {
+        let msg = 'Unable to retrieve your current location.';
+        if (error.code === error.PERMISSION_DENIED) {
+          msg = 'Location permission was denied. You can enter the location address manually below.';
+        } else if (error.code === error.POSITION_UNAVAILABLE) {
+          msg = 'Location information is unavailable. Please enter the address manually below.';
+        } else if (error.code === error.TIMEOUT) {
+          msg = 'Location request timed out. Please try again or enter the address manually below.';
+        }
+        setLocationError(msg);
         setLocationStatus('failed');
-      }
+      },
+      { timeout: 10000, enableHighAccuracy: true }
     );
   };
 
   const validate = () => {
     const errors = {};
-    if (!category) errors.category = 'Please select a category.';
-    if (!description.trim()) errors.description = 'Please describe the issue.';
+    if (!category) {
+      errors.category = 'Please select an issue category.';
+    }
+    const cleanDesc = description.trim();
+    if (!cleanDesc) {
+      errors.description = 'Issue description is required and cannot be empty.';
+    } else if (cleanDesc.length < 5) {
+      errors.description = 'Please provide a more detailed description (at least 5 characters).';
+    }
     return errors;
   };
 
@@ -129,7 +158,7 @@ export default function NewComplaint() {
       setFormError(
         err?.response?.data?.error?.message ||
           err?.message ||
-          'Unable to submit report. Please try again.'
+          'Unable to submit report. Please check your inputs and try again.'
       );
     } finally {
       setIsSubmitting(false);
@@ -148,7 +177,7 @@ export default function NewComplaint() {
               Report an Issue
             </h1>
             <p className="font-body-sm text-on-surface-variant">
-              Submit a photo and details to immediately notify local authorities.
+              Submit details or photo to immediately notify local authorities.
             </p>
           </div>
         </div>
@@ -219,7 +248,7 @@ export default function NewComplaint() {
           {/* Photo Upload Area */}
           <div>
             <label className="block font-label-bold text-on-surface text-sm mb-2">
-              Photo Proof
+              Photo Proof (Optional)
             </label>
             {!photoPreview ? (
               <label
@@ -265,9 +294,14 @@ export default function NewComplaint() {
 
           {/* Location Capture */}
           <div className="p-6 rounded-2xl bg-surface-container-low/70 border border-outline-variant/30">
-            <label className="block font-label-bold text-on-surface text-sm mb-2">
-              Location Verification
-            </label>
+            <div className="mb-3">
+              <label className="block font-label-bold text-on-surface text-sm">
+                Location Verification
+              </label>
+              <p className="font-body-xs text-xs text-on-surface-variant mt-1">
+                Enable GPS to pinpoint issue coordinates on city maps, or enter street address manually below.
+              </p>
+            </div>
             
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
               <Button
@@ -290,20 +324,26 @@ export default function NewComplaint() {
             </div>
 
             {locationStatus === 'failed' && (
-              <div className="mt-4">
-                <p className="mb-2 font-body-sm text-xs text-error">
-                  GPS signal unavailable. Please enter address manually:
+              <div className="mt-4 p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl">
+                <p className="font-body-sm text-xs text-amber-700 dark:text-amber-300">
+                  {locationError || 'GPS unavailable. Please enter manual address below.'}
                 </p>
-                <Input
-                  name="manualAddress"
-                  type="text"
-                  icon="map"
-                  placeholder="Street address or nearest intersection"
-                  value={manualAddress}
-                  onChange={(e) => setManualAddress(e.target.value)}
-                />
               </div>
             )}
+
+            <div className="mt-4">
+              <label className="block font-label-bold text-on-surface text-xs mb-1">
+                Street Address / Landmark (Optional Manual Fallback)
+              </label>
+              <Input
+                name="manualAddress"
+                type="text"
+                icon="map"
+                placeholder="Street address or nearest landmark"
+                value={manualAddress}
+                onChange={(e) => setManualAddress(e.target.value)}
+              />
+            </div>
           </div>
 
           <Button
@@ -311,7 +351,7 @@ export default function NewComplaint() {
             variant="primary"
             size="lg"
             isLoading={isSubmitting}
-            disabled={isSubmitting}
+            disabled={isSubmitting || !category || !description.trim()}
             className="w-full py-4 text-base rounded-2xl shadow-xl hover:shadow-primary/30"
           >
             Submit Civic Report

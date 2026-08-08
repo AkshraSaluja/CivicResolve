@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { getToken, setToken, clearToken } from '../utils/tokenStorage';
-import { registerUser, loginUser, fetchCurrentUser } from '../services/authService';
+import { registerUser, loginUser, verifyOtpCode, resendOtpCode, fetchCurrentUser } from '../services/authService';
 
 const AuthContext = createContext(undefined);
 
@@ -16,7 +16,6 @@ export function AuthProvider({ children }) {
           const data = await fetchCurrentUser();
           setUser(data.user);
         } catch (error) {
-          // Token is likely invalid or expired
           clearToken();
           setUser(null);
         }
@@ -30,11 +29,34 @@ export function AuthProvider({ children }) {
   const login = async (email, password) => {
     try {
       const data = await loginUser({ email, password });
-      setToken(data.token);
-      setUser(data.user);
-      return data.user;
+      if (data.token && data.user) {
+        setToken(data.token);
+        setUser(data.user);
+      }
+      return data;
     } catch (error) {
-      // Propagate the error so the UI catch block can handle it
+      throw error;
+    }
+  };
+
+  const verifyOtp = async (email, otp) => {
+    try {
+      const data = await verifyOtpCode({ email, otp });
+      if (data.token && data.user) {
+        setToken(data.token);
+        setUser(data.user);
+      }
+      return data;
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  const resendOtp = async (email) => {
+    try {
+      const data = await resendOtpCode({ email });
+      return data;
+    } catch (error) {
       throw error;
     }
   };
@@ -49,13 +71,12 @@ export function AuthProvider({ children }) {
         role,
         department,
       });
-      if (data.token) {
+      if (data.token && data.user) {
         setToken(data.token);
         setUser(data.user);
       }
       return data;
     } catch (error) {
-      // Propagate the error so the UI catch block can handle it
       throw error;
     }
   };
@@ -65,7 +86,7 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
-  const value = { user, loading, login, register, logout };
+  const value = { user, loading, login, verifyOtp, resendOtp, register, logout };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

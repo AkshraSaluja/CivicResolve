@@ -23,15 +23,16 @@ const VALID_STATUSES = [
  */
 export const createComplaintValidator = [
   body('title')
+    .optional({ nullable: true, checkFalsy: true })
     .trim()
     .notEmpty()
-    .withMessage('Title is required')
+    .withMessage('Title cannot be empty or whitespace')
     .isLength({ max: 200 })
     .withMessage('Title cannot exceed 200 characters'),
   body('description')
     .trim()
     .notEmpty()
-    .withMessage('Description is required'),
+    .withMessage('Description is required and cannot be empty or whitespace'),
   body('category')
     .trim()
     .notEmpty()

@@ -2,7 +2,7 @@ import axios from 'axios';
 import { getToken, clearToken } from '../utils/tokenStorage';
 
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
 });
 
 apiClient.interceptors.request.use(
@@ -21,9 +21,18 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
+    const url = error.config?.url || '';
+    const isAuthRoute = url.includes('/auth/login') ||
+                        url.includes('/auth/verify-otp') ||
+                        url.includes('/auth/register');
+
     if (error.response && error.response.status === 401) {
-      clearToken();
-      window.location.href = '/login';
+      if (!isAuthRoute) {
+        clearToken();
+        if (window.location.pathname !== '/login') {
+          window.location.href = '/login';
+        }
+      }
     }
     return Promise.reject(error);
   }

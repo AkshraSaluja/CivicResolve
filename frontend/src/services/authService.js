@@ -16,12 +16,33 @@ export const registerUser = async ({ full_name, email, password, phone, role = '
 };
 
 /**
- * Logs in an existing user.
+ * Logs in an existing user and initiates OTP step.
  */
 export const loginUser = async ({ email, password }) => {
   const response = await apiClient.post('/auth/login', {
     email,
     password,
+  });
+  return response.data;
+};
+
+/**
+ * Verifies the 6-digit OTP code.
+ */
+export const verifyOtpCode = async ({ email, otp }) => {
+  const response = await apiClient.post('/auth/verify-otp', {
+    email,
+    otp,
+  });
+  return response.data;
+};
+
+/**
+ * Resends a fresh 6-digit OTP code to the user's email.
+ */
+export const resendOtpCode = async ({ email }) => {
+  const response = await apiClient.post('/auth/resend-otp', {
+    email,
   });
   return response.data;
 };

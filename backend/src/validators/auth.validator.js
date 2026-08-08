@@ -7,9 +7,10 @@ import { body, validationResult } from 'express-validator';
 export function handleValidationErrors(req, res, next) {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
+    const firstMsg = errors.array()[0]?.msg || 'Validation failed';
     return res.status(422).json({
       error: {
-        message: 'Validation failed',
+        message: firstMsg,
         status: 422,
         details: errors.array(),
       },
@@ -25,7 +26,7 @@ export const registerValidator = [
   body('full_name')
     .trim()
     .notEmpty()
-    .withMessage('full_name is required'),
+    .withMessage('Full name is required'),
   body('email')
     .isEmail()
     .withMessage('Please provide a valid email address')
@@ -57,5 +58,20 @@ export const loginValidator = [
   body('password')
     .notEmpty()
     .withMessage('Password is required'),
+  handleValidationErrors,
+];
+
+/**
+ * Validation middleware for OTP verification.
+ */
+export const otpValidator = [
+  body('email')
+    .isEmail()
+    .withMessage('Please provide a valid email address')
+    .normalizeEmail(),
+  body('otp')
+    .trim()
+    .isLength({ min: 6, max: 6 })
+    .withMessage('OTP code must be exactly 6 digits'),
   handleValidationErrors,
 ];
